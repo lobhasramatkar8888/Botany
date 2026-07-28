@@ -13,6 +13,7 @@ import { createGolgi } from './modules/golgi.js';
 import { createEndoplasmicReticulum } from './modules/er.js';
 import { createVacuole } from './modules/vacuole.js';
 import { createLysosomesAndRibosomes } from './modules/lysosomesAndRibosomes.js';
+import { createAdditionalStructures } from './modules/additionalStructures.js';
 
 // State Flags & Tracking Arrays
 let isRotating = true;
@@ -83,7 +84,8 @@ const modules = [
     { name: "Golgi", fn: createGolgi },
     { name: "ER", fn: createEndoplasmicReticulum },
     { name: "Vacuole", fn: createVacuole },
-    { name: "LysosomesAndRibosomes", fn: createLysosomesAndRibosomes }
+    { name: "LysosomesAndRibosomes", fn: createLysosomesAndRibosomes },
+    { name: "AdditionalStructures", fn: createAdditionalStructures }
 ];
 
 modules.forEach(mod => {

@@ -30,10 +30,9 @@ export function createCellWall(interactiveObjects, labelsArray) {
     group.add(frame);
 
     // Cell Wall Label & Pointer
-    const wallLabel = createTextLabel('Cell Wall');
+    const wallLabel = createTextLabel('Cell Wall', labelsArray);
     wallLabel.position.set(0, 4.2, 0);
     cellWall.add(wallLabel);
-    labelsArray.push(wallLabel.element);
 
     const wallPointer = createPointerLine(
         new THREE.Vector3(0, 4.1, 0),
@@ -41,35 +40,34 @@ export function createCellWall(interactiveObjects, labelsArray) {
     );
     cellWall.add(wallPointer);
 
-    // 2. Adjacent Cell Wall (Outer middle lamella / neighboring wall boundary)
-    const adjWallGeo = new THREE.BoxGeometry(6.9, 7.9, 5.9);
-    const adjWallMat = new THREE.MeshPhysicalMaterial({
+    // 2. Middle Lamella (Intercellular pectin layer between adjacent walls)
+    const middleLamellaGeo = new THREE.BoxGeometry(6.9, 7.9, 5.9);
+    const middleLamellaMat = new THREE.MeshPhysicalMaterial({
         color: 0xa16207,
         transparent: true,
         opacity: 0.15,
         roughness: 0.4,
         transmission: 0.8
     });
-    const adjCellWall = new THREE.Mesh(adjWallGeo, adjWallMat);
-    adjCellWall.userData = {
-        name: "Adjacent Cell Wall",
-        tag: "Middle Lamella & Intercellular Connection",
-        desc: "The cement-like layer (middle lamella) rich in pectins that joins adjacent plant cell walls together, binding nearby cells into tissue."
+    const middleLamella = new THREE.Mesh(middleLamellaGeo, middleLamellaMat);
+    middleLamella.userData = {
+        name: "Middle Lamella",
+        tag: "Intercellular Pectin Cement",
+        desc: "The cement-like layer rich in calcium and magnesium pectates that glues adjacent plant cell walls together, binding nearby cells into tissue."
     };
-    group.add(adjCellWall);
-    interactiveObjects.push(adjCellWall);
+    group.add(middleLamella);
+    interactiveObjects.push(middleLamella);
 
-    // Adjacent Cell Wall Label & Pointer
-    const adjLabel = createTextLabel('Adjacent Cell Wall');
-    adjLabel.position.set(2.2, 4.4, 0);
-    adjCellWall.add(adjLabel);
-    labelsArray.push(adjLabel.element);
+    // Middle Lamella Label & Pointer
+    const lamellaLabel = createTextLabel('Middle lamella', labelsArray);
+    lamellaLabel.position.set(2.2, 4.4, 0);
+    middleLamella.add(lamellaLabel);
 
-    const adjPointer = createPointerLine(
+    const lamellaPointer = createPointerLine(
         new THREE.Vector3(2.2, 4.3, 0),
         new THREE.Vector3(2.2, 3.95, 0)
     );
-    adjCellWall.add(adjPointer);
+    middleLamella.add(lamellaPointer);
 
     return group;
 }
