@@ -1,53 +1,146 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 
-// Module Imports
+// Module Imports (NCERT Organelles & Boundaries)
 import { createCellWall } from './modules/cellWall.js';
+import { createPlasmaMembrane } from './modules/plasmaMembrane.js';
+import { createCytoplasm } from './modules/cytoplasm.js';
 import { createNucleus } from './modules/nucleus.js';
 import { createMitochondria } from './modules/mitochondria.js';
 import { createChloroplasts } from './modules/chloroplast.js';
 import { createGolgi } from './modules/golgi.js';
 import { createEndoplasmicReticulum } from './modules/er.js';
+import { createVacuole } from './modules/vacuole.js';
+import { createLysosomesAndRibosomes } from './modules/lysosomesAndRibosomes.js';
 
-// 1. Scene, Camera, & WebGL Renderer Setup
+// State Flags & Tracking Arrays
+let isRotating = true;
+let showLabels = true;
+
+const labelsArray = [];
+const interactiveObjects = [];
+
+// 1. Target Canvas Container
+const container = document.getElementById('canvas-container');
+
+// Fallback dimensions if container layout hasn't settled
+const width = container.clientWidth || (window.innerWidth - 360);
+const height = container.clientHeight || window.innerHeight;
+
+// 2. WebGL Renderer & Scene Setup
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x0b0f19, 0.03);
+scene.fog = new THREE.FogExp2(0x0b0f19, 0.025);
 
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-camera.position.set(0, 5, 12);
+const camera = new THREE.PerspectiveCamera(55, width / height, 0.1, 1000);
+camera.position.set(0, 6, 14);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setSize(width, height);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
-document.body.appendChild(renderer.domElement);
+container.appendChild(renderer.domElement);
 
+// 3. CSS 2D Renderer Overlay (Unboxed 3D text labels)
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(width, height);
+labelRenderer.domElement.style.position = 'absolute';
+labelRenderer.domElement.style.top = '0px';
+labelRenderer.domElement.style.left = '0px';
+labelRenderer.domElement.style.pointerEvents = 'none';
+container.appendChild(labelRenderer.domElement);
+
+// 4. Orbit Controls
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.05;
+controls.maxDistance = 25;
+controls.minDistance = 5;
 
-// 2. Lighting Infrastructure
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+// 5. Lighting Setup
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
 scene.add(ambientLight);
 
-const mainLight = new THREE.DirectionalLight(0xffffff, 1.5);
+const mainLight = new THREE.DirectionalLight(0xffffff, 1.4);
 mainLight.position.set(10, 15, 10);
+mainLight.castShadow = true;
 scene.add(mainLight);
 
-// 3. Assemble the Cell Assembly from Modules
-const cellGroup = new THREE.Group();
-const interactiveObjects = [];
+const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.5);
+fillLight.position.set(-10, -10, -10);
+scene.add(fillLight);
 
-cellGroup.add(createCellWall());
-cellGroup.add(createNucleus(interactiveObjects));
-cellGroup.add(createMitochondria(interactiveObjects));
-cellGroup.add(createChloroplasts(interactiveObjects));
-cellGroup.add(createGolgi(interactiveObjects));
-cellGroup.add(createEndoplasmicReticulum(interactiveObjects));
+// 6. Safe Assembly Builder (Prevents script crash if a module fails)
+const cellGroup = new THREE.Group();
+
+const modules = [
+    { name: "CellWall", fn: createCellWall },
+    { name: "PlasmaMembrane", fn: createPlasmaMembrane },
+    { name: "Cytoplasm", fn: createCytoplasm },
+    { name: "Nucleus", fn: createNucleus },
+    { name: "Mitochondria", fn: createMitochondria },
+    { name: "Chloroplasts", fn: createChloroplasts },
+    { name: "Golgi", fn: createGolgi },
+    { name: "ER", fn: createEndoplasmicReticulum },
+    { name: "Vacuole", fn: createVacuole },
+    { name: "LysosomesAndRibosomes", fn: createLysosomesAndRibosomes }
+];
+
+modules.forEach(mod => {
+    try {
+        if (typeof mod.fn === 'function') {
+            const object3D = mod.fn(interactiveObjects, labelsArray);
+            if (object3D && object3D.isObject3D) {
+                cellGroup.add(object3D);
+            } else {
+                console.warn(`[Cell Warning] Module "${mod.name}" did not return a valid THREE.Object3D.`);
+            }
+        }
+    } catch (err) {
+        console.error(`[Cell Error] Failed to load organelle module "${mod.name}":`, err);
+    }
+});
 
 scene.add(cellGroup);
 
-// 4. Raycasting & UI Interactions
+// 7. Control Box UI Toggle Handlers
+const btnRotate = document.getElementById('btn-toggle-rotation');
+const txtRotate = document.getElementById('label-rotation');
+
+const btnLabels = document.getElementById('btn-toggle-labels');
+const txtLabels = document.getElementById('label-visibility');
+
+if (btnRotate) {
+    btnRotate.addEventListener('click', () => {
+        isRotating = !isRotating;
+        if (txtRotate) txtRotate.innerText = isRotating ? "Pause Rotation" : "Resume Rotation";
+        const icon = btnRotate.querySelector('.icon');
+        if (icon) icon.innerText = isRotating ? "⏸" : "▶";
+    });
+}
+
+if (btnLabels) {
+    btnLabels.addEventListener('click', () => {
+        showLabels = !showLabels;
+        if (txtLabels) txtLabels.innerText = showLabels ? "Hide Labels" : "Show Labels";
+
+        labelsArray.forEach(labelEl => {
+            if (showLabels) {
+                labelEl.classList.remove('hidden');
+            } else {
+                labelEl.classList.add('hidden');
+            }
+        });
+
+        cellGroup.traverse((child) => {
+            if (child.userData && child.userData.isPointerLine) {
+                child.visible = showLabels;
+            }
+        });
+    });
+}
+
+// 8. Raycasting & Organelle Click Inspector
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 let selectedObject = null;
@@ -58,11 +151,10 @@ const tag = document.getElementById('organelle-tag');
 const desc = document.getElementById('organelle-desc');
 const closeBtn = document.getElementById('close-btn');
 
-window.addEventListener('click', (event) => {
-    if (event.target.closest('#organelle-card') || event.target.closest('#info-overlay')) return;
-
-    mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-    mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+renderer.domElement.addEventListener('click', (event) => {
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
 
     raycaster.setFromCamera(mouse, camera);
     const intersects = raycaster.intersectObjects(interactiveObjects, false);
@@ -70,36 +162,36 @@ window.addEventListener('click', (event) => {
     if (intersects.length > 0) {
         const target = intersects[0].object;
 
-        if (selectedObject && selectedObject.material.emissive) {
+        if (selectedObject && selectedObject.material && selectedObject.material.emissive) {
             selectedObject.material.emissive.setHex(0x000000);
         }
 
         selectedObject = target;
 
-        if (selectedObject.material.emissive) {
+        if (selectedObject.material && selectedObject.material.emissive) {
             selectedObject.material.emissive.setHex(0x334155);
         }
 
-        title.innerText = target.userData.name;
-        tag.innerText = target.userData.tag;
-        desc.innerText = target.userData.desc;
-        card.classList.remove('hidden');
+        if (title) title.innerText = target.userData.name || "Cell Part";
+        if (tag) tag.innerText = target.userData.tag || "NCERT Organelle";
+        if (desc) desc.innerText = target.userData.desc || "Click to inspect functionality.";
+        if (card) card.classList.remove('hidden');
     } else if (selectedObject) {
         resetSelection();
     }
 });
 
 function resetSelection() {
-    if (selectedObject && selectedObject.material.emissive) {
+    if (selectedObject && selectedObject.material && selectedObject.material.emissive) {
         selectedObject.material.emissive.setHex(0x000000);
     }
     selectedObject = null;
-    card.classList.add('hidden');
+    if (card) card.classList.add('hidden');
 }
 
-closeBtn.addEventListener('click', resetSelection);
+if (closeBtn) closeBtn.addEventListener('click', resetSelection);
 
-// 5. Animation Loop
+// 9. Main Animation Loop
 const clock = new THREE.Clock();
 
 function animate() {
@@ -107,18 +199,30 @@ function animate() {
 
     const elapsedTime = clock.getElapsedTime();
 
-    if (!selectedObject) {
-        cellGroup.rotation.y = elapsedTime * 0.15;
+    if (isRotating && !selectedObject) {
+        cellGroup.rotation.y = elapsedTime * 0.12;
     }
 
     controls.update();
     renderer.render(scene, camera);
+    labelRenderer.render(scene, camera);
 }
 
-window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-});
+// 10. Window Resizing Handler
+function handleResize() {
+    const w = container.clientWidth || (window.innerWidth - 360);
+    const h = container.clientHeight || window.innerHeight;
 
-animate();  
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(w, h);
+    labelRenderer.setSize(w, h);
+}
+
+window.addEventListener('resize', handleResize);
+
+// Force initial resize trigger once DOM layout completes
+setTimeout(handleResize, 50);
+
+animate();

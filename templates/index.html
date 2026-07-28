@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Spatial Plant Cell</title>
+    <title>3D Spatial Plant Cell Hub</title>
     
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
+    <!-- ES Module Import Map for Three.js & Addons -->
     <script type="importmap">
     {
         "imports": {
@@ -18,19 +19,43 @@
 </head>
 <body>
 
-    <div id="info-overlay">
-        <h1>Interactive Plant Cell Prototype</h1>
-        <p>Click any organelle to inspect | Left-Click + Drag: Rotate</p>
+    <div class="app-container">
+        <!-- Left Side Panel (Controls & Inspector) -->
+        <aside class="sidebar">
+            <header class="header-box">
+                <h1>Plant Cell Prototype</h1>
+                <p>Interactive Class 9 NCERT 3D Model</p>
+            </header>
+
+            <!-- Controls Box -->
+            <section class="controls-box">
+                <h3>Controls</h3>
+                <div class="button-group">
+                    <button id="btn-toggle-rotation" class="ctrl-btn">
+                        <span class="icon">⏸</span> <span id="label-rotation">Pause Rotation</span>
+                    </button>
+                    <button id="btn-toggle-labels" class="ctrl-btn">
+                        <span class="icon">🏷</span> <span id="label-visibility">Hide Labels</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Organelle Detail Card (Shown when clicked) -->
+            <div id="organelle-card" class="detail-card hidden">
+                <h2 id="organelle-title">Organelle Name</h2>
+                <span id="organelle-tag">Function</span>
+                <p id="organelle-desc">Select an organelle in 3D to inspect details.</p>
+                <button id="close-btn" class="reset-btn">Reset Selection</button>
+            </div>
+        </aside>
+
+        <!-- Right Side: Dedicated WebGL Canvas Container -->
+        <main id="canvas-container">
+            <!-- Three.js WebGL & CSS2D elements will render inside here -->
+        </main>
     </div>
 
-    <!-- Organelle Detail Side Panel -->
-    <div id="organelle-card" class="hidden">
-        <h2 id="organelle-title">Organelle Name</h2>
-        <span id="organelle-tag">Function</span>
-        <p id="organelle-desc">Description will appear here.</p>
-        <button id="close-btn">Reset View</button>
-    </div>
-
+    <!-- Main JS Application Entry Point -->
     <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>
