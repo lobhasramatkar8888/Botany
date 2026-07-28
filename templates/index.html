@@ -5,10 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>3D Spatial Plant Cell</title>
     
-    <!-- Link External CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
-    <!-- Import Map for ES Module resolving -->
     <script type="importmap">
     {
         "imports": {
@@ -22,10 +20,17 @@
 
     <div id="info-overlay">
         <h1>Interactive Plant Cell Prototype</h1>
-        <p>Left-Click + Drag: Rotate | Scroll: Zoom | Right-Click: Pan</p>
+        <p>Click any organelle to inspect | Left-Click + Drag: Rotate</p>
     </div>
 
-    <!-- Link External JS Module -->
+    <!-- Organelle Detail Side Panel -->
+    <div id="organelle-card" class="hidden">
+        <h2 id="organelle-title">Organelle Name</h2>
+        <span id="organelle-tag">Function</span>
+        <p id="organelle-desc">Description will appear here.</p>
+        <button id="close-btn">Reset View</button>
+    </div>
+
     <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>
