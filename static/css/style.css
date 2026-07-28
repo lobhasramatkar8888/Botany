@@ -1,0 +1,31 @@
+body {
+    margin: 0;
+    overflow: hidden;
+    background-color: #0b0f19;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#info-overlay {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: #ffffff;
+    background: rgba(15, 23, 42, 0.85);
+    padding: 16px 24px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+}
+
+h1 {
+    margin: 0 0 6px 0;
+    font-size: 18px;
+    color: #4ade80;
+}
+
+p {
+    margin: 0;
+    font-size: 13px;
+    color: #94a3b8;
+}
